@@ -93,7 +93,6 @@ export class CodeFetcher {
                 enForceResponseData[orgName] = {};
 
                 let creds = this.getCreds(codeToFetchParam, orgName);
-                console.log('#$#$ ' + JSON.stringify(creds));
                 let conn = new jsforce.Connection({
                     loginUrl: creds.loginUrl,
                     version: '52.0'
@@ -290,7 +289,7 @@ export class CodeFetcher {
             debug('Error => ' + err);
             console.log(err.stack);
             returnData.count = count;
-            return EnForceResponse.failure(returnData);
+            return EnForceResponse.failure(err, returnData);
         }
         return count;
     }
@@ -353,7 +352,7 @@ export class CodeFetcher {
             debug('Error => ' + err);
             console.log(err.stack);
             returnData.count = count;
-            return EnForceResponse.failure(returnData);
+            return EnForceResponse.failure(err, returnData);
         }
         return count;
     }
@@ -437,7 +436,7 @@ export class CodeFetcher {
             debug('Error => ' + err);
             console.log(err.stack);
             returnData.count = count;
-            return EnForceResponse.failure(returnData);
+            return EnForceResponse.failure(err, returnData);
         }
         return count;
     }
@@ -502,7 +501,7 @@ export class CodeFetcher {
             debug('Error => ' + err);
             console.log(err.stack);
             returnData.count = count;
-            return EnForceResponse.failure(returnData);
+            return EnForceResponse.failure(err, returnData);
         }
         return count;
     }
@@ -567,7 +566,7 @@ export class CodeFetcher {
             debug('Error => ' + err);
             console.log(err.stack);
             returnData.count = count;
-            return EnForceResponse.failure(returnData);
+            return EnForceResponse.failure(err, returnData);
         }
         return count;
     }
@@ -612,7 +611,7 @@ export class CodeFetcher {
             debug('Error => ' + err);
             console.log(err.stack);
             returnData.count = count;
-            return EnForceResponse.failure(returnData);
+            return EnForceResponse.failure(err, returnData);
         }
         return count;
     }
@@ -665,7 +664,7 @@ export class CodeFetcher {
             debug('Error => ' + err);
             console.log(err.stack);
             returnData.count = count;
-            return EnForceResponse.failure(returnData);
+            return EnForceResponse.failure(err, returnData);
         }
         return count;
     }
@@ -772,7 +771,7 @@ export class CodeFetcher {
             debug('Error => ' + err);
             console.log(err.stack);
             returnData.count = count;
-            return EnForceResponse.failure(returnData);
+            return EnForceResponse.failure(err, returnData);
         }
         return count;
     }
@@ -816,7 +815,7 @@ export class CodeFetcher {
             debug('Error => ' + err);
             console.log(err.stack);
             returnData.count = count;
-            return EnForceResponse.failure(returnData);
+            return EnForceResponse.failure(err, returnData);
         }
         return count;
     }
@@ -868,7 +867,7 @@ export class CodeFetcher {
             debug('Error => ' + err);
             console.log(err.stack);
             returnData.count = count;
-            return EnForceResponse.failure(returnData);
+            return EnForceResponse.failure(err, returnData);
         }
         return count;
     }
@@ -920,7 +919,7 @@ export class CodeFetcher {
             debug('Error => ' + err);
             console.log(err.stack);
             returnData.count = count;
-            return EnForceResponse.failure(returnData);
+            return EnForceResponse.failure(err, returnData);
         }
         return count;
     }
@@ -956,7 +955,7 @@ export class CodeFetcher {
             debug('Error => ' + err);
             console.log(err.stack);
             returnData.count = count;
-            return EnForceResponse.failure(returnData);
+            return EnForceResponse.failure(err, returnData);
         }
         return count;
     }

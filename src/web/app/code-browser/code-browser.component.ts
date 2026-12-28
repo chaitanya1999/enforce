@@ -441,7 +441,8 @@ export class CodeBrowserComponent {
     }
 
     /* This function will only be called for one org at a time. For quick diff mode , it is called twice, once for each org */
-    async fetchAllEntities(ignoreCache : boolean, orgProperty? : string, reloadBothOrgs?: boolean, ignoreSpinner?: boolean){
+    /* Returns the error message, blank if everything got loaded. When reloadBothOrgs = true , caller has to show the final message */
+    async fetchAllEntities(ignoreCache : boolean, orgProperty? : string, reloadBothOrgs?: boolean, ignoreSpinner?: boolean) : Promise<string> {
         try {
             //? orgProperty = selectedOrg1 / selectedOrg2 based on user selectoin
             //? orgProperty = undefined === selectedOrg1
@@ -455,6 +456,7 @@ export class CodeBrowserComponent {
             
             this.entityList = [];
             let entityTypeVsList : any = {};
+            this.entityTypeList.forEach(x => entityTypeVsList[x.value] = []); //types which fail to load stay empty
 
             this.showSnackBar('Loading all classes and components list');
 
@@ -465,15 +467,15 @@ export class CodeBrowserComponent {
             }));
             this.log('fetchAllEntities | response = ', response);
 
-            let success = true;
+            let failures : EnForceResponse[] = [];
             for (let resp of response) {
                 if(!resp.isSuccess) {
-                    success = false;
-                    this.showSnackBar('ERROR : ' + resp.errors[0].message);
+                    failures.push(resp);
                 } else {
                     entityTypeVsList[resp.data.type] = resp.data.list || [];
                 }
             }
+            let errorMsg = failures.length ? this.getListLoadErrorMsg(orgToFetchFrom, failures) : '';
 
             if(orgProperty == 'selectedOrg') {
                 this.entityTypeVsList = entityTypeVsList;
@@ -483,21 +485,42 @@ export class CodeBrowserComponent {
                 this.log('fetchAllEntities | this.entityTypeVsList2 = ', this.entityTypeVsList2);
             }
 
-            if(success) {
-                if(!reloadBothOrgs) { //should get called only once when reloading both orgs which happens in DIFF mode ONLY when both orgs are selected
+            if(!reloadBothOrgs) { //should get called only once when reloading both orgs which happens in DIFF mode ONLY when both orgs are selected
+                if(failures.length < response.length) { //even if some types failed , the ones which got loaded should be searchable
                     this.setEntityIdVsObjectMap(orgProperty);
                     this.setAllEntitiesList();
                     this.onEntityTypeSelect(this.selectedEntityType);
                 }
-                this.showSnackBar('List loaded succesfully');
+                this.showListLoadStatus([errorMsg]);
             }
 
             if(!reloadBothOrgs || ignoreSpinner)
                 this.showSpinner = false;
+            return errorMsg;
         } catch(err) {
             this.log('fetchAllEntities | ERROR CAUGHT -> ' , err);
             this.showSnackBar('Some error occurred');
+            return 'Some error occurred';
         }
+    }
+
+    //only one snackbar is visible at a time , so all the failures are put in a single message. Types with the same error (eg. session expired) are grouped
+    getListLoadErrorMsg(orgName : string, failures : EnForceResponse[]) : string {
+        let errorVsTypes : {[error : string] : string[]} = {};
+        for(let resp of failures) {
+            let error = resp.errors?.[0]?.message || 'Unknown error';
+            if(!errorVsTypes[error]) errorVsTypes[error] = [];
+            if(resp.data?.type) errorVsTypes[error].push(AppConstants.entityTypeVsName[resp.data.type]); //type is not available if login itself failed
+        }
+        return `ERROR : ${orgName} - ` + Object.entries(errorVsTypes)
+            .map(([error, types]) => types.length ? `Could not load ${types.join(', ')} (${error})` : error)
+            .join(' , ');
+    }
+
+    showListLoadStatus(errorMsgs : string[]) {
+        let finalMsg = errorMsgs.filter(x => x).join('\n');
+        if(finalMsg) this.showSnackBar(finalMsg, null, 5000);
+        else this.showSnackBar('List loaded succesfully');
     }
 
     setEntityIdVsObjectMap(orgProperty? : string) {
@@ -847,7 +870,8 @@ export class CodeBrowserComponent {
                             const data = entityTypeResponse?.data as BulkFetchCodeData | undefined;
 
                             if (!entityTypeResponse || !entityTypeResponse.isSuccess || !data || !Array.isArray(data.contents)) {
-                                errorMessages.push(`ERROR: No valid response for ${entityType} in org ${orgName}`);
+                                let errorMsg = `ERROR: ${entityType} in org ${orgName} - ${entityTypeResponse?.errors?.[0]?.message || 'No valid response'}`;
+                                if(!errorMessages.includes(errorMsg)) errorMessages.push(errorMsg); //same error for all entities of a type , show it once
                                 continue;
                             }
 
@@ -1176,13 +1200,8 @@ export class CodeBrowserComponent {
     async fetchCode(codeEntities : NormalizedCodeEntity[], orgs : string[]) : Promise<EnForceResponse> {
         
         let params : any = {
-            'OrgNames' : orgs,
-            'CREDENTIALS' : {}
+            'OrgNames' : orgs
         };
-
-        orgs.forEach(org => {
-            params['CREDENTIALS'][org] = this.orgCredsMap.get(org);//! should be added by salesforce service , creds should not exist anywhere in this component, only in the service
-        });
 
         // Group entities by type for bulkification
         const auraNames: string[] = [];
@@ -1410,10 +1429,11 @@ export class CodeBrowserComponent {
         if(this.quickDiffModeFlag && this.isOrgSelected && this.isOrg2Selected) {
             this.showSpinner = true;
             Promise.all([this.fetchAllEntities(true, 'selectedOrg', true), this.fetchAllEntities(true, 'selectedOrg2', true)])
-            .then((values : any) => {
+            .then((errorMsgs : string[]) => {
                 this.setEntityIdVsObjectMap();
                 this.setAllEntitiesList();
                 this.onEntityTypeSelect(this.selectedEntityType);
+                this.showListLoadStatus(errorMsgs);
                 this.showSpinner = false;
             })
         } else {
@@ -2566,13 +2586,11 @@ export class CodeBrowserComponent {
         
                     if(deployResponse.isSuccess) {
                         this.errorsPaneVisibility = false;
-                        let entityToLoad = '';
                         let newCodeEntities : NormalizedCodeEntity[] = [];
 
                         if([''+CodeEntity.ApexClass, CodeEntity.ApexTrigger, CodeEntity.VFComponent, CodeEntity.VFPage, CodeEntity.StaticResource].includes(entity.value)) {
                             newCodeEntities.push(new NormalizedCodeEntity(deployResponse.data?.id, name, entity.value, null, null, sfApiVersion, null, orgToDeploy, dropdownSelection?.value));
                             this.entityTypeVsList[entity.value].push(newCodeEntities[0]);
-                            entityToLoad = entity.value;
 
                         } else if(entity.value == CodeEntity.AuraComponent) {
                             let bundleName = name;
@@ -2584,17 +2602,15 @@ export class CodeBrowserComponent {
                             ]
                             newCodeEntities = fileNames.map((x: any) => new NormalizedCodeEntity('', x, entity.value, null, bundleName, sfApiVersion, null, orgToDeploy));
                             this.entityTypeVsList[entity.value].push(...(newCodeEntities));
-                            entityToLoad = fileNames[0];
                         } else if(entity.value == CodeEntity.LWC) {
                             let bundleName = name;
                             let fileNames = payload.bundle.map((x : any) => x.filePath);
                             console.log('^^^^ ' + fileNames);
                             newCodeEntities = fileNames.map((x: any) => new NormalizedCodeEntity('', x, entity.value, null, bundleName, sfApiVersion, null, orgToDeploy));
                             this.entityTypeVsList[entity.value].push(...(newCodeEntities));
-                            entityToLoad = fileNames[0];
                         }
 
-                        this.loadEntity(name, null, entityToLoad, orgToDeploy, newCodeEntities[0]);
+                        this.loadEntity(name, null, entity.value, orgToDeploy, newCodeEntities[0]);
 
                         if(entity.value == this.selectedEntityType) {
                             this.setEntityList();
@@ -3364,11 +3380,22 @@ export class CodeBrowserComponent {
     }
 
     downloadCurrentFile() {
-        if(this.activeTab) this.downloadFile(this.activeTab);
+        let tab = this.activeTab;
+        if(!tab) return;
+        if(tab.editorType != this.$diffEditor) {
+            this.downloadFile(tab);
+            return;
+        }
+        //? diff tab has no content of its own , download the file which is on the right side right now (sides can be swapped)
+        let rightModelId = this.editorCmp.getRightModelId(tab.modelId);
+        if(!rightModelId) return;
+        //? org copy doesn't have its own tab , it has the same name as the file it is compared with (model2ForDiff)
+        let rightTab = this.openTabs.find(t => t.modelId == rightModelId) || this.openTabs.find(t => t.modelId == tab!.model2ForDiff);
+        if(rightTab) this.downloadFile(rightTab, rightModelId);
     }
 
-    downloadFile(tab: CodeTab) {
-        let contents = this.editorCmp.getContent(tab.modelId);
+    downloadFile(tab: CodeTab, modelId : string = tab.modelId) {
+        let contents = this.editorCmp.getContent(modelId);
         let filename = tab.tabName || 'file';
         if(!filename.includes('.')) filename += '.txt';
         const blob = new Blob([contents]);

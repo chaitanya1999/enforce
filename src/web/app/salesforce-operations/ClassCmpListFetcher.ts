@@ -105,7 +105,7 @@ export class ClassCmpListFetcher {
             });
         } catch (err) {
             debug('Error => ' + err);
-            return EnForceResponse.failure(err);
+            return EnForceResponse.failure(err, { type: 'AuraComponent' });
         }
     }
 
@@ -139,7 +139,7 @@ export class ClassCmpListFetcher {
         } catch (err) {
             debug('Error => ' + err);
             console.error(err);
-            return EnForceResponse.success(err);
+            return EnForceResponse.failure(err, { type: 'ApexClass' });
         }
     }
 
@@ -167,7 +167,7 @@ export class ClassCmpListFetcher {
         } catch (err) {
             debug('Error => ' + err);
             console.error(err);
-            return EnForceResponse.success(err);
+            return EnForceResponse.failure(err, { type: 'ApexTrigger' });
         }
     }
 
@@ -212,7 +212,7 @@ export class ClassCmpListFetcher {
             });
         } catch (err) {
             debug('Error => ' + err);
-            return EnForceResponse.failure(err);
+            return EnForceResponse.failure(err, { type: 'LWC' });
         }
     }
 
@@ -246,7 +246,7 @@ export class ClassCmpListFetcher {
         } catch (err) {
             debug('Error => ' + err);
             console.error(err);
-            return EnForceResponse.success(err);
+            return EnForceResponse.failure(err, { type: 'VFPage' });
         }
     }
 
@@ -280,7 +280,7 @@ export class ClassCmpListFetcher {
         } catch (err) {
             debug('Error => ' + err);
             console.error(err);
-            return EnForceResponse.success(err);
+            return EnForceResponse.failure(err, { type: 'VFComponent' });
         }
     }
 
@@ -309,7 +309,7 @@ export class ClassCmpListFetcher {
         } catch (err) {
             debug('Error => ' + err);
             console.error(err);
-            return EnForceResponse.success(err);
+            return EnForceResponse.failure(err, { type: 'StaticResource' });
         }
     }
 

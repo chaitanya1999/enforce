@@ -184,7 +184,7 @@ export class CodeEditorComponent implements AfterViewInit, OnChanges {
 
         if(modelList[modelIndex]) {
             // this.codeEditorViewStates[oldModelIndex] = editorInstance.saveViewState();
-            if(oldModelIndex != -1) old_viewStateList[oldModelIndex] = editorInstance.saveViewState();
+            if(oldModelIndex != -1) old_viewStateList[oldModelIndex] = old_editorInstance.saveViewState();
             // this.codeEditorInstance?.setModel(this.codeEditorModels[modelIndex]!);
             // if(this.count > 0){
                 editorInstance.setModel(<any>modelList[modelIndex]);
@@ -304,11 +304,13 @@ export class CodeEditorComponent implements AfterViewInit, OnChanges {
         let modelId : number = this.getModelIndex(modelId_str);
         this.log('getContent | modelId = ' + modelId);
         let content = '';
-        if(!modelId) {
+        if(!modelId_str) {
             content = this.codeEditorInstance?.getModel()?.getValue() || '';
         }
-        else if(this.codeEditorModels[modelId]) {
-            content = this.codeEditorModels[modelId]!.getValue();
+        else {
+            //? modelId 0 is valid - it is the first file opened after the default tab is closed
+            let model = this.codeEditorModels[modelId];
+            if(model && !model.isDisposed()) content = model.getValue();
         }
         return content;
     }
@@ -603,6 +605,13 @@ export class CodeEditorComponent implements AfterViewInit, OnChanges {
         if(this.editorActive == AppConstants.DIFF_EDITOR) {
             this.diffEditorInstance?.goToDiff('previous');
         }
+    }
+
+    //returns model id of the file which is currently on the right side of the diff , swapDiff() changes it
+    getRightModelId(diffModelId : string) : string | null {
+        let rightModel = this.diffEditorModels[this.getModelIndex(diffModelId)]?.modified;
+        let modelIndex = rightModel ? this.codeEditorModels.indexOf(rightModel) : -1;
+        return modelIndex == -1 ? null : 'codeEditor_' + modelIndex;
     }
 
     @Output() swapDiff() {

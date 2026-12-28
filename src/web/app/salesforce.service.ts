@@ -128,9 +128,14 @@ export class SalesforceService {
             if(ignoreCache || !cachedData[orgName]) {
                 log('SalesforceService - FetchClassCmpList | Making SF call ' + toFetchList);
                 let tempResult = await (new ClassCmpListFetcher(this).main(orgName, toFetchList));
-                result = [...result , ...tempResult];
+                result = tempResult;
                 if(result.every((x:EnForceResponse) => x.isSuccess)) {
                     log('SalesforceService - FetchClassCmpList | Caching Data ');
+                    //? Other org may have updated the cache while this one was being fetched (quick diff mode reloads both orgs in parallel).
+                    //? Read it again just before saving , otherwise the other org's list gets overwritten with its old copy. Don't add any await between this and setItem
+                    cachedDataStr = sessionStorage.getItem('cachedClassCmpList');
+                    cachedData = JSON.parse(<string>(cachedDataStr ? LZString.decompressFromUTF16(cachedDataStr) : '{}'));
+                    loadedComponentsOrgs = JSON.parse(sessionStorage.getItem('cachedClassCmpOrgs') || '[]');
                     cachedData[orgName] = result;
                     if(!loadedComponentsOrgs.includes(orgName)) loadedComponentsOrgs.push(orgName);
                     while(loadedComponentsOrgs.length > this.MAX_ORG_COUNT_FOR_CACHED_COMPONENTS) {

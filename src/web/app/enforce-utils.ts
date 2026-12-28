@@ -95,7 +95,7 @@ export default class Utils {
                 
             } else { //for now only access token authentication
 
-                Utils.debug('access token authentication ' , JSON.stringify(creds));
+                Utils.debug('access token authentication ' + creds.orgName);
                 ({result , conn} = await Utils.auth_accessToken(conn, creds, !!(useProxy || creds.corsProxy) ));
                 
                                 

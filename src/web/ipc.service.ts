@@ -51,7 +51,7 @@ export class IpcService {
         }
         console.log('ipc.service | getOrgs | req');
         let y : any =  await this._ipc.send('getOrgs');
-        console.log('ipc.service | getOrgs | resolved ', y);
+        console.log('ipc.service | getOrgs | resolved ', Object.keys(y || {})); // names only, values hold credentials
         return y;
         // return new Promise(function(this: IpcService, resolve: Function, reject: Function){
         //     this.on('getOrgs', function(x: any, y: any){
@@ -83,7 +83,8 @@ export class IpcService {
     }
 
     public async callMethod(methodName: string, ...param: any) : Promise<any>{
-        console.log('ipc.service | callMethod - ' + methodName + " | params " , param);
+        // setCredentials params hold passwords / access tokens, never log them
+        console.log('ipc.service | callMethod - ' + methodName + " | params " , methodName == 'setCredentials' ? '[hidden]' : param);
         if(!this._ipc) {
             return;
         }

@@ -172,7 +172,7 @@ export class AppComponent {
         for(let x of this.orgCredsList) {
             this.orgCredsMap.set(x.orgName, x);
         }
-        console.log('app.component | getCreds | this.orgCredsList = ' , this.orgCredsList);
+        console.log('app.component | getCreds | orgs = ' , this.orgCredsList.map(x => x.orgName));
         this.filteredCredsList = this.orgCredsList;
         ref.detectChanges();
     }
@@ -296,7 +296,7 @@ export class AppComponent {
                 delete cred.authenticated;
                 modifiedCredsList[orgName] = cred;
             }
-            console.log('app.component | saveCreds | ' , modifiedCredsList);
+            console.log('app.component | saveCreds | ' , Object.keys(modifiedCredsList));
             await this._ipc.callMethod('setCredentials', modifiedCredsList);
         } finally {
             this.authentication = false;
