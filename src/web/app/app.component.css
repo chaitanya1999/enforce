@@ -193,6 +193,10 @@ mat-tab-group#tab-group {
     /* transform: scaleY(1.1); */
 }
 
+.tabs-container .tab.bottomTab {
+    margin-top: auto;
+}
+
 .tabs-container p {
     transition: 0.1s all linear;
     border-radius: 12px;

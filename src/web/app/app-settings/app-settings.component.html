@@ -1,0 +1,16 @@
+<div class="root">
+    <h2><b>Settings</b></h2>
+
+    <form class="setting" (ngSubmit)="saveLocalServerAddress()">
+        <label for="localServerAddress">Local EnForce Server Address</label>
+        <div class="hint">Address of the EnForce server running on your machine. If set, SOAP logins and orgs using the CORS proxy go through it instead of this website's server. Leave blank if you don't use one.</div>
+        <div class="inputRow">
+            <input id="localServerAddress" name="localServerAddress" class="form-control" type="text" placeholder="http://localhost:8080" autocomplete="off" spellcheck="false"
+                [(ngModel)]="localServerAddress" (ngModelChange)="localServerAddressError = ''"/>
+            <button class="btn btn-primary" type="submit">Save</button>
+        </div>
+        @if(localServerAddressError) {
+            <div class="error">{{localServerAddressError}}</div>
+        }
+    </form>
+</div>

@@ -17,6 +17,7 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { Title } from '@angular/platform-browser';
 import { QueryToolComponent } from './query-tool/query-tool.component';
 import { AppHelpComponent } from './app-help/app-help.component';
+import { AppSettingsComponent } from './app-settings/app-settings.component';
 import { AnonymousApexComponent } from './anonymous-apex/anonymous-apex.component';
 import { GlobalEventsService } from './global-events.service';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
@@ -38,12 +39,13 @@ class NavTab {
     bsIcon? : string;
     bsIconActive? : string;
     iconActive? : string;
+    bottom? : boolean; //pushed to the bottom of the left panel
 }
 
 @Component({
 	selector: 'app-root',
 	standalone: true,
-	imports: [RouterOutlet, MatFormFieldModule, MatSelectModule, MatInputModule, FormsModule, MatTabsModule, MatCardModule, MatButtonModule, CodeBrowserComponent, MatSnackBarModule, QueryToolComponent, AnonymousApexComponent, MatDialogModule, AppHelpComponent, MatTooltipModule ],
+	imports: [RouterOutlet, MatFormFieldModule, MatSelectModule, MatInputModule, FormsModule, MatTabsModule, MatCardModule, MatButtonModule, CodeBrowserComponent, MatSnackBarModule, QueryToolComponent, AnonymousApexComponent, MatDialogModule, AppHelpComponent, AppSettingsComponent, MatTooltipModule ],
 	templateUrl: './app.component.html',
 	styleUrl: './app.component.css'
 })
@@ -96,6 +98,7 @@ export class AppComponent {
         { tabName : 'Query Tool' , active : false , template : 'queryTool', icon : '../assets/tab-icon-query-tool.png', iconActive : '../assets/tab-icon-query-tool-active.png', bsIcon : 'bi bi-database', bsIconActive : 'bi bi-database-fill' },
         { tabName : 'Anonymous Apex' , active : false , template : 'anonApex', icon : '../assets/tab-icon-anonymous-apex.png', iconActive : '../assets/tab-icon-anonymous-apex-active.png', bsIcon : 'bi bi-shield-lock', bsIconActive : 'bi bi-shield-lock-fill' },
         { tabName : 'Help' , active : true , template : 'help', icon : '../assets/tab-icon-help.png', iconActive : '../assets/tab-icon-help-active.png', bsIcon : 'bi bi-question-circle', bsIconActive : 'bi bi-question-circle-fill' },
+        { tabName : 'Settings' , active : false , template : 'settings', bsIcon : 'bi bi-gear', bsIconActive : 'bi bi-gear-fill', bottom : true },
     ]
 
     getTab(tabTemplate : string) : NavTab | undefined {

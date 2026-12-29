@@ -14,6 +14,7 @@ export class StorageKeys {
     static readonly USER_PROFILE = 'USER_PROFILE';
     static readonly RECENT_CODE_CHANGES_USER_FILTER = 'recentCodeChangesUserFilter';
     static readonly ENFORCE_WINDOW_DIALOG_SHOWN = 'enforceWindowDialogShown';
+    static readonly LOCAL_ENFORCE_SERVER_ADDRESS = 'localEnforceServerAddress';
     // Add more keys as needed
 }
 

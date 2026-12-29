@@ -2,6 +2,7 @@ import * as jsforce from 'jsforce';
 import { environment } from './environment';
 import { AppConstants, CodeEntity } from './AppConstants';
 import { AppComponent } from './app.component';
+import { StorageKeys, StorageService, StorageType } from './StorageService';
 
 export default class Utils {
 
@@ -115,10 +116,14 @@ export default class Utils {
         return { res: result, conn: conn };
     }
 
-    //Centralized method used to create new jsforce connection object to set proxy URL according to prod/lower env and corsProxy parameter
+    //Centralized method used to create new jsforce connection object to set proxy URL according to local server address (Settings tab), prod/lower env and corsProxy parameter
     static newJsforceConnection(options : any, corsProxy : boolean = false) {
         if(corsProxy) {
-            options.proxyUrl = (environment.production ? '/proxy' : `http://${window.location.hostname}/proxy`);
+            let localServerAddress = StorageService.getInstance(StorageType.Local).get<string>(StorageKeys.LOCAL_ENFORCE_SERVER_ADDRESS);
+            if(localServerAddress) //local server is preferred , if configured
+                options.proxyUrl = localServerAddress + '/proxy';
+            else
+                options.proxyUrl = (environment.production ? '/proxy' : `http://${window.location.hostname}/proxy`);
         }
         return new jsforce.Connection(options);
     }
