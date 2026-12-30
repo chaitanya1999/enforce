@@ -291,7 +291,7 @@ export class ClassCmpListFetcher {
             let res : any = {done: false};
             let srRecords : any = [];
 
-            res = await conn.tooling.query(soqlQuery);
+            res = await conn.query(soqlQuery);
             srRecords = [...srRecords , ...res.records];
             while(!res?.done){
                 debug("\tqueryMore");
